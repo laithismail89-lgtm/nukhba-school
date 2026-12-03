@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -767,8 +767,8 @@
                     <table id="gradesTable">
                         <thead>
                             <tr>
+                                <th style="width: 12%;">ت</th>
                                 <th>المادة</th>
-                                <th>الفترة</th>
                                 <th>الدرجة</th>
                                 <th>التاريخ</th>
                             </tr>
@@ -1023,7 +1023,7 @@ function renderGradesByPeriod(selectedPeriod) {
     let hasExcellence = false;
 
     if (listToDisplay.length > 0) {
-        listToDisplay.forEach(g => {
+        listToDisplay.forEach((g, index) => {
             const rawScore = g.score !== null && g.score !== undefined ? String(g.score).trim() : '';
             const normalizedScoreStr = rawScore.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
             const hasNumericScore = normalizedScoreStr !== '' && !Number.isNaN(parseFloat(normalizedScoreStr));
@@ -1033,6 +1033,7 @@ function renderGradesByPeriod(selectedPeriod) {
             const isGoldGlow = hasNumericScore && scoreVal > 90;
             const isLowGrade = hasNumericScore && scoreVal <= 49;
 
+            let arabicIndex = toArabicNumerals(index + 1);
             let arabicScore = toArabicNumerals(g.score || '-');
             let arabicDate = toArabicNumerals(g.date || '-');
 
@@ -1041,8 +1042,8 @@ function renderGradesByPeriod(selectedPeriod) {
             if (isGoldGlow) scoreClasses += ' gold-glow-grade';
 
             gradesTbody.innerHTML += `<tr>
+                <td>${arabicIndex}</td>
                 <td>${g.subject || '-'}</td>
-                <td>${g.period || '-'}</td>
                 <td><b class="${scoreClasses}">${arabicScore}</b></td>
                 <td>${arabicDate}</td>
             </tr>`;
