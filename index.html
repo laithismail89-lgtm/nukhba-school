@@ -647,18 +647,32 @@
             background-color: rgba(107, 33, 168, 0.28);
         }
 
-        /* تنسيق جدول الحصص الأسبوعي الداكن */
+        /* تنسيق جدول الحصص الأسبوعي الداكن - متجاوب للهاتف */
+        #scheduleTable {
+            table-layout: fixed;
+            width: 100%;
+            white-space: normal;
+        }
         #scheduleTab th {
             background: linear-gradient(180deg, rgba(2, 132, 199, 0.45), rgba(3, 105, 161, 0.3));
             color: #e0f2fe;
             font-weight: 800;
-            font-size: 15.5px;
+            font-size: 11.5px;
+            padding: 8px 2px;
+            line-height: 1.25;
+        }
+        #scheduleTab th:first-child {
+            width: 14%;
         }
         #scheduleTab td {
             background-color: rgba(15, 23, 42, 0.65);
             color: #f1f5f9;
             font-weight: 600;
             vertical-align: middle;
+            padding: 8px 2px;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            line-height: 1.3;
         }
         #scheduleTab tr:hover td {
             background-color: rgba(14, 116, 144, 0.28);
@@ -667,18 +681,28 @@
             background: rgba(15, 23, 42, 0.92) !important;
             color: #7dd3fc !important;
             font-weight: 800 !important;
+            font-size: 11.5px;
         }
         .schedule-subj {
             display: block;
-            font-weight: 800;
+            font-weight: 700;
             color: #f8fafc;
-            font-size: 15px;
+            font-size: 11px;
         }
-        .schedule-teacher {
-            display: block;
-            font-size: 12.5px;
-            color: #94a3b8;
-            margin-top: 2px;
+        @media (min-width: 768px) {
+            #scheduleTab th {
+                font-size: 15px;
+                padding: 12px 6px;
+            }
+            #scheduleTab td {
+                padding: 12px 6px;
+            }
+            .schedule-day-cell {
+                font-size: 15px;
+            }
+            .schedule-subj {
+                font-size: 14.5px;
+            }
         }
         .schedule-header-badge {
             background: linear-gradient(135deg, rgba(2, 132, 199, 0.18), rgba(20, 184, 166, 0.14));
@@ -1153,8 +1177,7 @@ function renderStudentSchedule(profile) {
         for (let i = 0; i < 6; i++) {
             const p = periods[i] || { subject: '-', teacher: '' };
             const subj = p.subject || '-';
-            const teacherHtml = p.teacher ? `<span class="schedule-teacher">${p.teacher}</span>` : '';
-            cells += `<td><span class="schedule-subj">${subj}</span>${teacherHtml}</td>`;
+            cells += `<td><span class="schedule-subj">${subj}</span></td>`;
         }
         rowsHtml += `<tr>${cells}</tr>`;
     });
