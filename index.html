@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+   <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -341,7 +341,7 @@
         .tabs {
             position: relative;
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             background: rgba(9, 13, 24, 0.85);
             padding: 6px;
             border-radius: 16px;
@@ -354,7 +354,7 @@
             position: absolute;
             top: 6px;
             bottom: 6px;
-            width: calc((100% - 24px) / 3);
+            width: calc((100% - 30px) / 4);
             right: 6px;
             border-radius: 12px;
             background: linear-gradient(135deg, #0d9488, #14b8a6);
@@ -365,15 +365,21 @@
         }
 
         .tabs[data-active="attendance"] .tab-indicator {
-            transform: translateX(-100%);
+            transform: translateX(calc(-100% - 6px));
             background: linear-gradient(135deg, #ea580c, #f59e0b);
             box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
         }
 
         .tabs[data-active="behavior"] .tab-indicator {
-            transform: translateX(-200%);
+            transform: translateX(calc(-200% - 12px));
             background: linear-gradient(135deg, #7c3aed, #a855f7);
             box-shadow: 0 4px 15px rgba(168, 85, 247, 0.35);
+        }
+
+        .tabs[data-active="schedule"] .tab-indicator {
+            transform: translateX(calc(-300% - 18px));
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);
         }
 
         .tab-btn {
@@ -641,6 +647,51 @@
             background-color: rgba(107, 33, 168, 0.28);
         }
 
+        /* تنسيق جدول الحصص الأسبوعي الداكن */
+        #scheduleTab th {
+            background: linear-gradient(180deg, rgba(2, 132, 199, 0.45), rgba(3, 105, 161, 0.3));
+            color: #e0f2fe;
+            font-weight: 800;
+            font-size: 15.5px;
+        }
+        #scheduleTab td {
+            background-color: rgba(15, 23, 42, 0.65);
+            color: #f1f5f9;
+            font-weight: 600;
+            vertical-align: middle;
+        }
+        #scheduleTab tr:hover td {
+            background-color: rgba(14, 116, 144, 0.28);
+        }
+        .schedule-day-cell {
+            background: rgba(15, 23, 42, 0.92) !important;
+            color: #7dd3fc !important;
+            font-weight: 800 !important;
+        }
+        .schedule-subj {
+            display: block;
+            font-weight: 800;
+            color: #f8fafc;
+            font-size: 15px;
+        }
+        .schedule-teacher {
+            display: block;
+            font-size: 12.5px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        .schedule-header-badge {
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.18), rgba(20, 184, 166, 0.14));
+            color: #7dd3fc;
+            padding: 11px 15px;
+            border-radius: 13px;
+            margin-bottom: 14px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 15.5px;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+
         .excellence-badge {
             background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(20, 184, 166, 0.14));
             color: #6ee7b7;
@@ -800,6 +851,7 @@
                 <button class="tab-btn active" onclick="switchTab('grades')">الدرجات</button>
                 <button class="tab-btn" onclick="switchTab('attendance')">الغيابات</button>
                 <button class="tab-btn" onclick="switchTab('behavior')">السلوك</button>
+                <button class="tab-btn" onclick="switchTab('schedule')">الجدول الأسبوعي</button>
             </div>
 
             <!-- تبويب الدرجات -->
@@ -851,6 +903,28 @@
                                 <th>التاريخ</th>
                                 <th>ملاحظة السلوك</th>
                                 <th>المدرس/الإداري</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+            <!-- تبويب الجدول الأسبوعي -->
+            <div id="scheduleTab" class="tab-content">
+                <div id="scheduleMetaBadge" class="schedule-header-badge" style="display: none;"></div>
+                <div class="table-responsive">
+                    <table id="scheduleTable">
+                        <thead>
+                            <tr>
+                                <th>اليوم</th>
+                                <th>الأولى</th>
+                                <th>الثانية</th>
+                                <th>الثالثة</th>
+                                <th>الرابعة</th>
+                                <th>الخامسة</th>
+                                <th>السادسة</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -987,6 +1061,104 @@ function toggleAmbientMusic() {
         ambientPlayer.userMuted = false;
         ambientPlayer.start();
     }
+}
+
+
+const EMBEDDED_SCHEDULES_DATA = {"اول نفط أ":{"raw":"اول نفط أ ( بنين )","stage":"اول","dept":"نفط","group":"أ","gender":"بنين","days":{"الأحد":[{"period":"1","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"2","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"3","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"4","subject":"طبيعيات","teacher":"ايات"},{"period":"5","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"6","subject":"التدريب العملي","teacher":"المهاجر"}],"الإثنين":[{"period":"1","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"2","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"3","subject":"العلوم الصناعية","teacher":"مصطفى"},{"period":"4","subject":"عربي","teacher":"سجاد"},{"period":"5","subject":"اسلامية","teacher":"شهد"},{"period":"6","subject":"رياضيات","teacher":"منصور"}],"الثلاثاء":[{"period":"1","subject":"تطبيقات حاسوب","teacher":"محمد علاء"},{"period":"2","subject":"تطبيقات حاسوب","teacher":"محمد علاء"},{"period":"3","subject":"عربي","teacher":"سجاد"},{"period":"4","subject":"رياضيات","teacher":"منصور"},{"period":"5","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"6","subject":"التدريب العملي","teacher":"المهاجر"}],"الأربعاء":[{"period":"1","subject":"عربي","teacher":"سجاد"},{"period":"2","subject":"رياضيات","teacher":"منصور"},{"period":"3","subject":"طبيعيات","teacher":"ايات"},{"period":"4","subject":"العلوم الصناعية","teacher":"مصطفى"},{"period":"5","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"6","subject":"اسلامية","teacher":"شهد"}],"الخميس":[{"period":"1","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"2","subject":"العلوم الصناعية","teacher":"مصطفى"},{"period":"3","subject":"رياضة","teacher":"محمد"},{"period":"4","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"5","subject":"العلوم الصناعية","teacher":"مصطفى"},{"period":"6","subject":"طبيعيات","teacher":"ايات"}]}},"اول نفط ب":{"raw":"اول نفط ب ( بنات )","stage":"اول","dept":"نفط","group":"ب","gender":"بنات","days":{"الأحد":[{"period":"1","subject":"رياضيات","teacher":"منصور"},{"period":"2","subject":"طبيعيات","teacher":"ايات"},{"period":"3","subject":"العلوم الصناعية","teacher":"غدير محمد"},{"period":"4","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"5","subject":"عربي","teacher":"سجاد"},{"period":"6","subject":"اسلامية","teacher":"اسماء"}],"الإثنين":[{"period":"1","subject":"التدريب العملي","teacher":"حسين"},{"period":"2","subject":"التدريب العملي","teacher":"حسين"},{"period":"3","subject":"العلوم الصناعية","teacher":"غدير محمد"},{"period":"4","subject":"رياضيات","teacher":"منصور"},{"period":"5","subject":"اسلامية","teacher":"اسماء"},{"period":"6","subject":"رياضة","teacher":"محمد"}],"الثلاثاء":[{"period":"1","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"2","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"3","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"4","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"5","subject":"التدريب العملي","teacher":"حسين"},{"period":"6","subject":"التدريب العملي","teacher":"حسين"}],"الأربعاء":[{"period":"1","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"2","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"3","subject":"العلوم الصناعية","teacher":"غدير محمد"},{"period":"4","subject":"التدريب العملي","teacher":"حسين"},{"period":"5","subject":"التدريب العملي","teacher":"حسين"},{"period":"6","subject":"عربي","teacher":"سجاد"}],"الخميس":[{"period":"1","subject":"العلوم الصناعية","teacher":"غدير محمد"},{"period":"2","subject":"التدريب العملي","teacher":"حسين"},{"period":"3","subject":"التدريب العملي","teacher":"حسين"},{"period":"4","subject":"طبيعيات","teacher":"ايات"},{"period":"5","subject":"عربي","teacher":"سجاد"},{"period":"6","subject":"رياضيات","teacher":"منصور"}]}},"اول نفط ج":{"raw":"اول نفط ج ( بنات )","stage":"اول","dept":"نفط","group":"ج","gender":"بنات","days":{"الأحد":[{"period":"1","subject":"عربي","teacher":"سجاد"},{"period":"2","subject":"رياضيات","teacher":"منصور"},{"period":"3","subject":"العلوم الصناعية","teacher":"امير"},{"period":"4","subject":"رياضة","teacher":"محمد"},{"period":"5","subject":"التدريب العملي","teacher":"غدير محمد"},{"period":"6","subject":"التدريب العملي","teacher":"غدير محمد"}],"الإثنين":[{"period":"1","subject":"اسلامية","teacher":"شهد"},{"period":"2","subject":"عربي","teacher":"سجاد"},{"period":"3","subject":"طبيعيات","teacher":"ايات"},{"period":"4","subject":"العلوم الصناعية","teacher":"امير"},{"period":"5","subject":"رياضيات","teacher":"منصور"},{"period":"6","subject":"انكليزي","teacher":"محمد ماجد"}],"الثلاثاء":[{"period":"1","subject":"العلوم الصناعية","teacher":"امير"},{"period":"2","subject":"العلوم الصناعية","teacher":"امير"},{"period":"3","subject":"رياضيات","teacher":"منصور"},{"period":"4","subject":"طبيعيات","teacher":"ايات"},{"period":"5","subject":"التدريب العملي","teacher":"غدير محمد"},{"period":"6","subject":"التدريب العملي","teacher":"غدير محمد"}],"الأربعاء":[{"period":"1","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"2","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"3","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"4","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"5","subject":"التدريب العملي","teacher":"غدير محمد"},{"period":"6","subject":"التدريب العملي","teacher":"غدير محمد"}],"الخميس":[{"period":"1","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"2","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"3","subject":"التدريب العملي","teacher":"غدير محمد"},{"period":"4","subject":"التدريب العملي","teacher":"غدير محمد"},{"period":"5","subject":"اسلامية","teacher":"شهد"},{"period":"6","subject":"عربي","teacher":"سجاد"}]}},"اول طبية":{"raw":"اول طبية ( بنات )","stage":"اول","dept":"طبية","group":"","gender":"بنات","days":{"الأحد":[{"period":"1","subject":"عربي","teacher":"سجاد"},{"period":"2","subject":"رياضيات","teacher":"منصور"},{"period":"3","subject":"العلوم الصناعية","teacher":"غفران"},{"period":"4","subject":"رياضة","teacher":"محمد"},{"period":"5","subject":"التدريب العملي","teacher":"ابوالفضل"},{"period":"6","subject":"التدريب العملي","teacher":"ابوالفضل"}],"الإثنين":[{"period":"1","subject":"اسلامية","teacher":"شهد"},{"period":"2","subject":"عربي","teacher":"سجاد"},{"period":"3","subject":"طبيعيات","teacher":"ايات"},{"period":"4","subject":"العلوم الصناعية","teacher":"غفران"},{"period":"5","subject":"رياضيات","teacher":"منصور"},{"period":"6","subject":"انكليزي","teacher":"محمد ماجد"}],"الثلاثاء":[{"period":"1","subject":"التدريب العملي","teacher":"ابوالفضل"},{"period":"2","subject":"التدريب العملي","teacher":"ابوالفضل"},{"period":"3","subject":"رياضيات","teacher":"منصور"},{"period":"4","subject":"طبيعيات","teacher":"ايات"},{"period":"5","subject":"العلوم الصناعية","teacher":"غفران"},{"period":"6","subject":"العلوم الصناعية","teacher":"غفران"}],"الأربعاء":[{"period":"1","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"2","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"3","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"4","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"5","subject":"التدريب العملي","teacher":"ابوالفضل"},{"period":"6","subject":"التدريب العملي","teacher":"ابوالفضل"}],"الخميس":[{"period":"1","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"2","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"3","subject":"التدريب العملي","teacher":"ابوالفضل"},{"period":"4","subject":"التدريب العملي","teacher":"ابوالفضل"},{"period":"5","subject":"اسلامية","teacher":"شهد"},{"period":"6","subject":"عربي","teacher":"سجاد"}]}},"اول نفط د":{"raw":"اول نفط د ( بنين )","stage":"اول","dept":"نفط","group":"د","gender":"بنين","days":{"الأحد":[{"period":"1","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"2","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"3","subject":"طبيعيات","teacher":"ايات"},{"period":"4","subject":"رياضيات","teacher":"مرتضى"},{"period":"5","subject":"اسلامية","teacher":"شهد"},{"period":"6","subject":"عربي","teacher":"سجاد"}],"الإثنين":[{"period":"1","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"2","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"3","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"4","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"5","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"6","subject":"التدريب العملي","teacher":"المهاجر"}],"الثلاثاء":[{"period":"1","subject":"العلوم الصناعية","teacher":"مصطفى"},{"period":"2","subject":"العلوم الصناعية","teacher":"مصطفى"},{"period":"3","subject":"تطبيقات حاسوب","teacher":"محمد علاء"},{"period":"4","subject":"تطبيقات حاسوب","teacher":"محمد علاء"},{"period":"5","subject":"اسلامية","teacher":"شهد"},{"period":"6","subject":"عربي","teacher":"سجاد"}],"الأربعاء":[{"period":"1","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"2","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"3","subject":"عربي","teacher":"سجاد"},{"period":"4","subject":"رياضيات","teacher":"مرتضى"},{"period":"5","subject":"طبيعيات","teacher":"ايات"},{"period":"6","subject":"العلوم الصناعية","teacher":"مصطفى"}],"الخميس":[{"period":"1","subject":"طبيعيات","teacher":"ايات"},{"period":"2","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"3","subject":"رياضيات","teacher":"مرتضى"},{"period":"4","subject":"العلوم الصناعية","teacher":"مصطفى"},{"period":"5","subject":"رياضة","teacher":"محمد"},{"period":"6","subject":"التدريب العملي","teacher":"المهاجر"}]}},"اول نفط ه":{"raw":"اول نفط ه ( بنين )","stage":"اول","dept":"نفط","group":"ه","gender":"بنين","days":{"الأحد":[{"period":"1","subject":"اسلامية","teacher":"شهد"},{"period":"2","subject":"طبيعيات","teacher":"مرتضى"},{"period":"3","subject":"رياضيات","teacher":"منصور"},{"period":"4","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"5","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"6","subject":"الرسم الصناعي","teacher":"زينب"}],"الإثنين":[{"period":"1","subject":"رياضيات","teacher":"منصور"},{"period":"2","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"3","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"4","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"5","subject":"عربي","teacher":"محسن"},{"period":"6","subject":"العلوم الصناعية","teacher":"زينب"}],"الثلاثاء":[{"period":"1","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"2","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"3","subject":"طبيعيات","teacher":"مرتضى"},{"period":"4","subject":"رياضة","teacher":"محمد"},{"period":"5","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"6","subject":"عربي","teacher":"محسن"}],"الأربعاء":[{"period":"1","subject":"تطبيقات حاسوب","teacher":"محمد علاء"},{"period":"2","subject":"تطبيقات حاسوب","teacher":"محمد علاء"},{"period":"3","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"4","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"5","subject":"التدريب العملي","teacher":"المهاجر"},{"period":"6","subject":"العلوم الصناعية","teacher":"زينب"}],"الخميس":[{"period":"1","subject":"رياضيات","teacher":"منصور"},{"period":"2","subject":"طبيعيات","teacher":"مرتضى"},{"period":"3","subject":"عربي","teacher":"محسن"},{"period":"4","subject":"اسلامية","teacher":"شهد"},{"period":"5","subject":"العلوم الصناعية","teacher":"زينب"},{"period":"6","subject":"العلوم الصناعية","teacher":"زينب"}]}},"اول نفط و":{"raw":"اول نفط و ( بنات )","stage":"اول","dept":"نفط","group":"و","gender":"بنات","days":{"الأحد":[{"period":"1","subject":"العلوم الصناعية","teacher":"زهراء"},{"period":"2","subject":"العلوم الصناعية","teacher":"زهراء"},{"period":"3","subject":"اسلامية","teacher":"شهد"},{"period":"4","subject":"رياضيات","teacher":"منصور"},{"period":"5","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"6","subject":"عربي","teacher":"محسن"}],"الإثنين":[{"period":"1","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"2","subject":"رياضيات","teacher":"منصور"},{"period":"3","subject":"طبيعيات","teacher":"مرتضى"},{"period":"4","subject":"التدريب العملي","teacher":"غدير محمد"},{"period":"5","subject":"طبيعيات","teacher":"مرتضى"},{"period":"6","subject":"عربي","teacher":"محسن"}],"الثلاثاء":[{"period":"1","subject":"التدريب العملي","teacher":"غدير محمد"},{"period":"2","subject":"التدريب العملي","teacher":"غدير محمد"},{"period":"3","subject":"التدريب العملي","teacher":"غدير محمد"},{"period":"4","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"5","subject":"الرسم الصناعي","teacher":"زينب"},{"period":"6","subject":"الرسم الصناعي","teacher":"زينب"}],"الأربعاء":[{"period":"1","subject":"التدريب العملي","teacher":"غدير محمد"},{"period":"2","subject":"التدريب العملي","teacher":"غدير محمد"},{"period":"3","subject":"العلوم الصناعية","teacher":"زهراء"},{"period":"4","subject":"اسلامية","teacher":"شهد"},{"period":"5","subject":"رياضيات","teacher":"منصور"},{"period":"6","subject":"طبيعيات","teacher":"مرتضى"}],"الخميس":[{"period":"1","subject":"تطبيقات حاسوب","teacher":"محمد علاء"},{"period":"2","subject":"تطبيقات حاسوب","teacher":"محمد علاء"},{"period":"3","subject":"رياضة","teacher":"محمد"},{"period":"4","subject":"العلوم الصناعية","teacher":"زهراء"},{"period":"5","subject":"عربي","teacher":"محسن"},{"period":"6","subject":"التدريب العملي","teacher":"غدير محمد"}]}},"اول امن أ":{"raw":"اول امن أ ( بنين )","stage":"اول","dept":"امن","group":"أ","gender":"بنين","days":{"الأحد":[{"period":"1","subject":"تطبيقات حاسوب","teacher":"محمد علاء"},{"period":"2","subject":"تطبيقات حاسوب","teacher":"محمد علاء"},{"period":"3","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"4","subject":"رياضة","teacher":"محمد"},{"period":"5","subject":"طبيعيات","teacher":"ايات"},{"period":"6","subject":"مبادئ الاتصالات","teacher":"قيصر"}],"الإثنين":[{"period":"1","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"},{"period":"2","subject":"تجميع الحاسوب","teacher":"محمد جاسم"},{"period":"3","subject":"اسلامية","teacher":"شهد"},{"period":"4","subject":"م. الاساسية للحاسوب","teacher":"محمد علاء"},{"period":"5","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"},{"period":"6","subject":"عربي","teacher":"سجاد"}],"الثلاثاء":[{"period":"1","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"2","subject":"عربي","teacher":"سجاد"},{"period":"3","subject":"تجميع الحاسوب","teacher":"محمد جاسم"},{"period":"4","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"},{"period":"5","subject":"رياضيات","teacher":"منصور"},{"period":"6","subject":"طبيعيات","teacher":"ايات"}],"الأربعاء":[{"period":"1","subject":"تجميع الحاسوب","teacher":"محمد جاسم"},{"period":"2","subject":"تجميع الحاسوب","teacher":"محمد جاسم"},{"period":"3","subject":"م. الاساسية للحاسوب","teacher":"محمد علاء"},{"period":"4","subject":"م. الاساسية للحاسوب","teacher":"محمد علاء"},{"period":"5","subject":"مبادئ الاتصالات","teacher":"قيصر"},{"period":"6","subject":"رياضيات","teacher":"منصور"}],"الخميس":[{"period":"1","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"},{"period":"2","subject":"رياضيات","teacher":"منصور"},{"period":"3","subject":"طبيعيات","teacher":"ايات"},{"period":"4","subject":"عربي","teacher":"سجاد"},{"period":"5","subject":"م. الاساسية للحاسوب","teacher":"محمد علاء"},{"period":"6","subject":"اسلامية","teacher":"شهد"}]}},"اول امن ب":{"raw":"اول امن ب ( بنين )","stage":"اول","dept":"امن","group":"ب","gender":"بنين","days":{"الأحد":[{"period":"1","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"},{"period":"2","subject":"مبادئ الاتصالات","teacher":"قيصر"},{"period":"3","subject":"تطبيقات حاسوب","teacher":"محمد علاء"},{"period":"4","subject":"تطبيقات حاسوب","teacher":"محمد علاء"},{"period":"5","subject":"م. الاساسية للحاسوب","teacher":"محمد علاء"},{"period":"6","subject":"تجميع الحاسوب","teacher":"محمد جاسم"}],"الإثنين":[{"period":"1","subject":"تجميع الحاسوب","teacher":"محمد جاسم"},{"period":"2","subject":"رياضة","teacher":"محمد"},{"period":"3","subject":"عربي","teacher":"سجاد"},{"period":"4","subject":"طبيعيات","teacher":"ايات"},{"period":"5","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"6","subject":"اسلامية","teacher":"شهد"}],"الثلاثاء":[{"period":"1","subject":"رياضيات","teacher":"منصور"},{"period":"2","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"3","subject":"طبيعيات","teacher":"ايات"},{"period":"4","subject":"عربي","teacher":"سجاد"},{"period":"5","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"},{"period":"6","subject":"م. الاساسية للحاسوب","teacher":"محمد علاء"}],"الأربعاء":[{"period":"1","subject":"رياضيات","teacher":"منصور"},{"period":"2","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"},{"period":"3","subject":"تجميع الحاسوب","teacher":"محمد جاسم"},{"period":"4","subject":"طبيعيات","teacher":"ايات"},{"period":"5","subject":"م. الاساسية للحاسوب","teacher":"محمد علاء"},{"period":"6","subject":"مبادئ الاتصالات","teacher":"قيصر"}],"الخميس":[{"period":"1","subject":"عربي","teacher":"سجاد"},{"period":"2","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"},{"period":"3","subject":"اسلامية","teacher":"شهد"},{"period":"4","subject":"تجميع الحاسوب","teacher":"محمد جاسم"},{"period":"5","subject":"رياضيات","teacher":"منصور"},{"period":"6","subject":"م. الاساسية للحاسوب","teacher":"محمد علاء"}]}},"اول امن ج":{"raw":"اول امن ج ( بنات )","stage":"اول","dept":"امن","group":"ج","gender":"بنات","days":{"الأحد":[{"period":"1","subject":"مبادئ الاتصالات","teacher":"قيصر"},{"period":"2","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"3","subject":"عربي","teacher":"سجاد"},{"period":"4","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"},{"period":"5","subject":"م. الاساسية للحاسوب","teacher":"نورالزهراء"},{"period":"6","subject":"رياضيات","teacher":"منصور"}],"الإثنين":[{"period":"1","subject":"عربي","teacher":"سجاد"},{"period":"2","subject":"طبيعيات","teacher":"ايات"},{"period":"3","subject":"رياضيات","teacher":"منصور"},{"period":"4","subject":"تجميع الحاسوب","teacher":"محمد جاسم"},{"period":"5","subject":"تجميع الحاسوب","teacher":"محمد جاسم"},{"period":"6","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"}],"الثلاثاء":[{"period":"1","subject":"تجميع الحاسوب","teacher":"محمد جاسم"},{"period":"2","subject":"طبيعيات","teacher":"ايات"},{"period":"3","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"},{"period":"4","subject":"م. الاساسية للحاسوب","teacher":"نورالزهراء"},{"period":"5","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"6","subject":"تطبيقات حاسوب","teacher":"عمار"}],"الأربعاء":[{"period":"1","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"},{"period":"2","subject":"رياضة","teacher":"محمد"},{"period":"3","subject":"مبادئ الاتصالات","teacher":"قيصر"},{"period":"4","subject":"م. الاساسية للحاسوب","teacher":"نورالزهراء"},{"period":"5","subject":"عربي","teacher":"سجاد"},{"period":"6","subject":"اسلامية","teacher":"اسماء"}],"الخميس":[{"period":"1","subject":"م. الاساسية للحاسوب","teacher":"نورالزهراء"},{"period":"2","subject":"تجميع الحاسوب","teacher":"محمد جاسم"},{"period":"3","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"4","subject":"رياضيات","teacher":"منصور"},{"period":"5","subject":"اسلامية","teacher":"اسماء"},{"period":"6","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"}]}},"اول امن د":{"raw":"اول امن د ( بنين )","stage":"اول","dept":"امن","group":"د","gender":"بنين","days":{"الأحد":[{"period":"1","subject":"طبيعيات","teacher":"ايات"},{"period":"2","subject":"عربي","teacher":"سجاد"},{"period":"3","subject":"اسلامية","teacher":"اسماء"},{"period":"4","subject":"تجميع الحاسوب","teacher":"محمد جاسم"},{"period":"5","subject":"رياضيات","teacher":"مرتضى"},{"period":"6","subject":"م. الاساسية للحاسوب","teacher":"محمد علاء"}],"الإثنين":[{"period":"1","subject":"اسلامية","teacher":"اسماء"},{"period":"2","subject":"م. الاساسية للحاسوب","teacher":"محمد علاء"},{"period":"3","subject":"رياضة","teacher":"محمد"},{"period":"4","subject":"رياضيات","teacher":"مرتضى"},{"period":"5","subject":"تطبيقات حاسوب","teacher":"محمد علاء"},{"period":"6","subject":"تطبيقات حاسوب","teacher":"محمد علاء"}],"الثلاثاء":[{"period":"1","subject":"طبيعيات","teacher":"ايات"},{"period":"2","subject":"تجميع الحاسوب","teacher":"محمد جاسم"},{"period":"3","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"4","subject":"مبادئ الاتصالات","teacher":"قيصر"},{"period":"5","subject":"عربي","teacher":"سجاد"},{"period":"6","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"}],"الأربعاء":[{"period":"1","subject":"انكليزي","teacher":"محمد ماجد"},{"period":"2","subject":"عربي","teacher":"سجاد"},{"period":"3","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"},{"period":"4","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"},{"period":"5","subject":"رياضيات","teacher":"مرتضى"},{"period":"6","subject":"تجميع الحاسوب","teacher":"محمد جاسم"}],"الخميس":[{"period":"1","subject":"مبادئ الاتصالات","teacher":"قيصر"},{"period":"2","subject":"طبيعيات","teacher":"ايات"},{"period":"3","subject":"م. الاساسية للحاسوب","teacher":"محمد علاء"},{"period":"4","subject":"م. الاساسية للحاسوب","teacher":"محمد علاء"},{"period":"5","subject":"اساسيات الكهرباء","teacher":"ابوالفضل"},{"period":"6","subject":"تجميع الحاسوب","teacher":"محمد جاسم"}]}},"ثاني نفط أ":{"raw":"ثاني نفط أ ( بنين )","stage":"ثاني","dept":"نفط","group":"أ","gender":"بنين","days":{"الأحد":[{"period":"1","subject":"طبيعيات","teacher":"غفران"},{"period":"2","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"3","subject":"رياضيات","teacher":"اركان"},{"period":"4","subject":"عربي","teacher":"محسن"},{"period":"5","subject":"التدريب العملي","teacher":"حسين"},{"period":"6","subject":"التدريب العملي","teacher":"حسين"}],"الإثنين":[{"period":"1","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"2","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"3","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"4","subject":"الرسم الصناعي","teacher":"زهراء"},{"period":"5","subject":"الرسم الصناعي","teacher":"زهراء"},{"period":"6","subject":"الرسم الصناعي","teacher":"زهراء"}],"الثلاثاء":[{"period":"1","subject":"التدريب العملي","teacher":"حسين"},{"period":"2","subject":"التدريب العملي","teacher":"حسين"},{"period":"3","subject":"طبيعيات","teacher":"غفران"},{"period":"4","subject":"رياضيات","teacher":"اركان"},{"period":"5","subject":"رياضة","teacher":"محمد"},{"period":"6","subject":"العلوم الصناعية","teacher":"غدير عماد"}],"الأربعاء":[{"period":"1","subject":"عربي","teacher":"محسن"},{"period":"2","subject":"اسلامية","teacher":"اسماء"},{"period":"3","subject":"انكليزي","teacher":"فاطمة"},{"period":"4","subject":"طبيعيات","teacher":"غفران"},{"period":"5","subject":"رياضيات","teacher":"اركان"},{"period":"6","subject":"التدريب العملي","teacher":"حسين"}],"الخميس":[{"period":"1","subject":"اسلامية","teacher":"اسماء"},{"period":"2","subject":"عربي","teacher":"محسن"},{"period":"3","subject":"انكليزي","teacher":"فاطمة"},{"period":"4","subject":"التدريب العملي","teacher":"حسين"},{"period":"5","subject":"التدريب العملي","teacher":"حسين"},{"period":"6","subject":"العلوم الصناعية","teacher":"غدير عماد"}]}},"ثاني نفط ب":{"raw":"ثاني نفط ب ( بنات )","stage":"ثاني","dept":"نفط","group":"ب","gender":"بنات","days":{"الأحد":[{"period":"1","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"2","subject":"رياضيات","teacher":"اركان"},{"period":"3","subject":"التدريب العملي","teacher":"مصطفى"},{"period":"4","subject":"التدريب العملي","teacher":"مصطفى"},{"period":"5","subject":"طبيعيات","teacher":"غفران"},{"period":"6","subject":"انكليزي","teacher":"فاطمة"}],"الإثنين":[{"period":"1","subject":"التدريب العملي","teacher":"مصطفى"},{"period":"2","subject":"التدريب العملي","teacher":"مصطفى"},{"period":"3","subject":"رياضيات","teacher":"اركان"},{"period":"4","subject":"عربي","teacher":"شهد"},{"period":"5","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"6","subject":"طبيعيات","teacher":"غفران"}],"الثلاثاء":[{"period":"1","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"2","subject":"انكليزي","teacher":"فاطمة"},{"period":"3","subject":"اسلامية","teacher":"اسماء"},{"period":"4","subject":"عربي","teacher":"شهد"},{"period":"5","subject":"التدريب العملي","teacher":"مصطفى"},{"period":"6","subject":"التدريب العملي","teacher":"مصطفى"}],"الأربعاء":[{"period":"1","subject":"عربي","teacher":"شهد"},{"period":"2","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"3","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"4","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"5","subject":"اسلامية","teacher":"اسماء"},{"period":"6","subject":"طبيعيات","teacher":"غفران"}],"الخميس":[{"period":"1","subject":"الرسم الصناعي","teacher":"زهراء"},{"period":"2","subject":"الرسم الصناعي","teacher":"زهراء"},{"period":"3","subject":"الرسم الصناعي","teacher":"زهراء"},{"period":"4","subject":"رياضيات","teacher":"اركان"},{"period":"5","subject":"رياضة","teacher":"محمد"},{"period":"6","subject":"التدريب العملي","teacher":"مصطفى"}]}},"ثاني نفط ج":{"raw":"ثاني نفط ج ( بنين )","stage":"ثاني","dept":"نفط","group":"ج","gender":"بنين","days":{"الأحد":[{"period":"1","subject":"التدريب العملي","teacher":"حسين"},{"period":"2","subject":"التدريب العملي","teacher":"حسين"},{"period":"3","subject":"التدريب العملي","teacher":"حسين"},{"period":"4","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"5","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"6","subject":"تطبيقات حاسوب","teacher":"عمار"}],"الإثنين":[{"period":"1","subject":"الرسم الصناعي","teacher":"زهراء"},{"period":"2","subject":"الرسم الصناعي","teacher":"زهراء"},{"period":"3","subject":"الرسم الصناعي","teacher":"زهراء"},{"period":"4","subject":"انكليزي","teacher":"فاطمة"},{"period":"5","subject":"رياضة","teacher":"محمد"},{"period":"6","subject":"التدريب العملي","teacher":"حسين"}],"الثلاثاء":[{"period":"1","subject":"عربي","teacher":"محسن"},{"period":"2","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"3","subject":"رياضيات","teacher":"اركان"},{"period":"4","subject":"طبيعيات","teacher":"غفران"},{"period":"5","subject":"اسلامية","teacher":"اسماء"},{"period":"6","subject":"انكليزي","teacher":"فاطمة"}],"الأربعاء":[{"period":"1","subject":"التدريب العملي","teacher":"حسين"},{"period":"2","subject":"التدريب العملي","teacher":"حسين"},{"period":"3","subject":"طبيعيات","teacher":"غفران"},{"period":"4","subject":"رياضيات","teacher":"اركان"},{"period":"5","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"6","subject":"عربي","teacher":"محسن"}],"الخميس":[{"period":"1","subject":"عربي","teacher":"محسن"},{"period":"2","subject":"رياضيات","teacher":"اركان"},{"period":"3","subject":"اسلامية","teacher":"اسماء"},{"period":"4","subject":"طبيعيات","teacher":"غفران"},{"period":"5","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"6","subject":"التدريب العملي","teacher":"حسين"}]}},"ثاني نفط د":{"raw":"ثاني نفط د ( بنين )","stage":"ثاني","dept":"نفط","group":"د","gender":"بنين","days":{"الأحد":[{"period":"1","subject":"عربي","teacher":"محسن"},{"period":"2","subject":"اسلامية","teacher":"اسماء"},{"period":"3","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"4","subject":"انكليزي","teacher":"فاطمة"},{"period":"5","subject":"التدريب العملي","teacher":"امير"},{"period":"6","subject":"التدريب العملي","teacher":"امير"}],"الإثنين":[{"period":"1","subject":"التدريب العملي","teacher":"امير"},{"period":"2","subject":"التدريب العملي","teacher":"امير"},{"period":"3","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"4","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"5","subject":"طبيعيات","teacher":"غفران"},{"period":"6","subject":"رياضيات","teacher":"اركان"}],"الثلاثاء":[{"period":"1","subject":"طبيعيات","teacher":"غفران"},{"period":"2","subject":"رياضيات","teacher":"اركان"},{"period":"3","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"4","subject":"عربي","teacher":"محسن"},{"period":"5","subject":"التدريب العملي","teacher":"امير"},{"period":"6","subject":"رياضة","teacher":"محمد"}],"الأربعاء":[{"period":"1","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"2","subject":"عربي","teacher":"محسن"},{"period":"3","subject":"اسلامية","teacher":"اسماء"},{"period":"4","subject":"الرسم الصناعي","teacher":"زهراء"},{"period":"5","subject":"الرسم الصناعي","teacher":"زهراء"},{"period":"6","subject":"الرسم الصناعي","teacher":"زهراء"}],"الخميس":[{"period":"1","subject":"التدريب العملي","teacher":"امير"},{"period":"2","subject":"التدريب العملي","teacher":"امير"},{"period":"3","subject":"رياضيات","teacher":"اركان"},{"period":"4","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"5","subject":"طبيعيات","teacher":"غفران"},{"period":"6","subject":"انكليزي","teacher":"فاطمة"}]}},"ثاني نفط ه":{"raw":"ثاني نفط ه ( بنين )","stage":"ثاني","dept":"نفط","group":"ه","gender":"بنين","days":{"الأحد":[{"period":"1","subject":"التدريب العملي","teacher":"امير"},{"period":"2","subject":"التدريب العملي","teacher":"امير"},{"period":"3","subject":"عربي","teacher":"محسن"},{"period":"4","subject":"الرسم الصناعي","teacher":"زهراء"},{"period":"5","subject":"الرسم الصناعي","teacher":"زهراء"},{"period":"6","subject":"الرسم الصناعي","teacher":"زهراء"}],"الإثنين":[{"period":"1","subject":"طبيعيات","teacher":"غفران"},{"period":"2","subject":"عربي","teacher":"محسن"},{"period":"3","subject":"التدريب العملي","teacher":"امير"},{"period":"4","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"5","subject":"رياضيات","teacher":"اركان"},{"period":"6","subject":"اسلامية","teacher":"اسماء"}],"الثلاثاء":[{"period":"1","subject":"انكليزي","teacher":"فاطمة"},{"period":"2","subject":"عربي","teacher":"محسن"},{"period":"3","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"4","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"5","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"6","subject":"رياضيات","teacher":"اركان"}],"الأربعاء":[{"period":"1","subject":"طبيعيات","teacher":"غفران"},{"period":"2","subject":"رياضيات","teacher":"اركان"},{"period":"3","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"4","subject":"انكليزي","teacher":"فاطمة"},{"period":"5","subject":"رياضة","teacher":"محمد"},{"period":"6","subject":"التدريب العملي","teacher":"امير"}],"الخميس":[{"period":"1","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"2","subject":"اسلامية","teacher":"اسماء"},{"period":"3","subject":"طبيعيات","teacher":"غفران"},{"period":"4","subject":"التدريب العملي","teacher":"امير"},{"period":"5","subject":"التدريب العملي","teacher":"امير"},{"period":"6","subject":"التدريب العملي","teacher":"امير"}]}},"ثاني نفط و":{"raw":"ثاني نفط و ( بنات )","stage":"ثاني","dept":"نفط","group":"و","gender":"بنات","days":{"الأحد":[{"period":"1","subject":"التدريب العملي","teacher":"مصطفى"},{"period":"2","subject":"التدريب العملي","teacher":"مصطفى"},{"period":"3","subject":"رياضة","teacher":"محمد"},{"period":"4","subject":"اسلامية","teacher":"اسماء"},{"period":"5","subject":"انكليزي","teacher":"فاطمة"},{"period":"6","subject":"طبيعيات","teacher":"غفران"}],"الإثنين":[{"period":"1","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"2","subject":"عربي","teacher":"شهد"},{"period":"3","subject":"طبيعيات","teacher":"غفران"},{"period":"4","subject":"رياضيات","teacher":"اركان"},{"period":"5","subject":"التدريب العملي","teacher":"مصطفى"},{"period":"6","subject":"التدريب العملي","teacher":"مصطفى"}],"الثلاثاء":[{"period":"1","subject":"الرسم الصناعي","teacher":"زهراء"},{"period":"2","subject":"الرسم الصناعي","teacher":"زهراء"},{"period":"3","subject":"الرسم الصناعي","teacher":"زهراء"},{"period":"4","subject":"التدريب العملي","teacher":"مصطفى"},{"period":"5","subject":"رياضيات","teacher":"اركان"},{"period":"6","subject":"عربي","teacher":"شهد"}],"الأربعاء":[{"period":"1","subject":"التدريب العملي","teacher":"مصطفى"},{"period":"2","subject":"التدريب العملي","teacher":"مصطفى"},{"period":"3","subject":"عربي","teacher":"شهد"},{"period":"4","subject":"اسلامية","teacher":"اسماء"},{"period":"5","subject":"طبيعيات","teacher":"غفران"},{"period":"6","subject":"العلوم الصناعية","teacher":"غدير عماد"}],"الخميس":[{"period":"1","subject":"التدريب العملي","teacher":"مصطفى"},{"period":"2","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"3","subject":"العلوم الصناعية","teacher":"غدير عماد"},{"period":"4","subject":"انكليزي","teacher":"فاطمة"},{"period":"5","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"6","subject":"تطبيقات حاسوب","teacher":"عمار"}]}},"ثاني امن أ":{"raw":"ثاني امن أ ( بنين )","stage":"ثاني","dept":"امن","group":"أ","gender":"بنين","days":{"الأحد":[{"period":"1","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"2","subject":"اساسيات الامن السيبراني","teacher":"محمد جاسم"},{"period":"3","subject":"امن الشبكات","teacher":"قيصر"},{"period":"4","subject":"رياضيات","teacher":"اركان"},{"period":"5","subject":"عربي","teacher":"محسن"},{"period":"6","subject":"طبيعيات","teacher":"مرتضى"}],"الإثنين":[{"period":"1","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"2","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"3","subject":"انكليزي","teacher":"فاطمة"},{"period":"4","subject":"امن الشبكات","teacher":"قيصر"},{"period":"5","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"6","subject":"تطبيقات حاسوب","teacher":"عمار"}],"الثلاثاء":[{"period":"1","subject":"اسلامية","teacher":"اسماء"},{"period":"2","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"3","subject":"امن الشبكات","teacher":"قيصر"},{"period":"4","subject":"طبيعيات","teacher":"مرتضى"},{"period":"5","subject":"عربي","teacher":"محسن"},{"period":"6","subject":"امن الشبكات","teacher":"قيصر"}],"الأربعاء":[{"period":"1","subject":"طبيعيات","teacher":"مرتضى"},{"period":"2","subject":"رياضة","teacher":"محمد"},{"period":"3","subject":"عربي","teacher":"محسن"},{"period":"4","subject":"اساسيات الامن السيبراني","teacher":"محمد جاسم"},{"period":"5","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"6","subject":"رياضيات","teacher":"اركان"}],"الخميس":[{"period":"1","subject":"اساسيات الامن السيبراني","teacher":"محمد جاسم"},{"period":"2","subject":"انكليزي","teacher":"فاطمة"},{"period":"3","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"4","subject":"اسلامية","teacher":"اسماء"},{"period":"5","subject":"امن الشبكات","teacher":"قيصر"},{"period":"6","subject":"رياضيات","teacher":"اركان"}]}},"ثاني امن ب":{"raw":"ثاني امن ب ( بنات )","stage":"ثاني","dept":"امن","group":"ب","gender":"بنات","days":{"الأحد":[{"period":"1","subject":"اساسيات الامن السيبراني","teacher":"محمد جاسم"},{"period":"2","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"3","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"4","subject":"عربي","teacher":"بسمة"},{"period":"5","subject":"امن الشبكات","teacher":"قيصر"},{"period":"6","subject":"رياضيات","teacher":"اركان"}],"الإثنين":[{"period":"1","subject":"امن الشبكات","teacher":"قيصر"},{"period":"2","subject":"امن الشبكات","teacher":"قيصر"},{"period":"3","subject":"اساسيات الامن السيبراني","teacher":"محمد جاسم"},{"period":"4","subject":"اسلامية","teacher":"اسماء"},{"period":"5","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"6","subject":"انكليزي","teacher":"فاطمة"}],"الثلاثاء":[{"period":"1","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"2","subject":"طبيعيات","teacher":"غفران"},{"period":"3","subject":"عربي","teacher":"بسمة"},{"period":"4","subject":"اساسيات الامن السيبراني","teacher":"محمد جاسم"},{"period":"5","subject":"امن الشبكات","teacher":"قيصر"},{"period":"6","subject":"اسلامية","teacher":"اسماء"}],"الأربعاء":[{"period":"1","subject":"رياضة","teacher":"محمد"},{"period":"2","subject":"طبيعيات","teacher":"غفران"},{"period":"3","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"4","subject":"امن الشبكات","teacher":"قيصر"},{"period":"5","subject":"عربي","teacher":"بسمة"},{"period":"6","subject":"انكليزي","teacher":"فاطمة"}],"الخميس":[{"period":"1","subject":"طبيعيات","teacher":"غفران"},{"period":"2","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"3","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"4","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"5","subject":"رياضيات","teacher":"اركان"},{"period":"6","subject":"امن الشبكات","teacher":"قيصر"}]}},"ثاني امن ج":{"raw":"ثاني امن ج ( بنين )","stage":"ثاني","dept":"امن","group":"ج","gender":"بنين","days":{"الأحد":[{"period":"1","subject":"اسلامية","teacher":"اسماء"},{"period":"2","subject":"عربي","teacher":"محسن"},{"period":"3","subject":"اساسيات الامن السيبراني","teacher":"محمد جاسم"},{"period":"4","subject":"امن الشبكات","teacher":"قيصر"},{"period":"5","subject":"رياضيات","teacher":"اركان"},{"period":"6","subject":"حماية انظمة","teacher":"نورالزهراء"}],"الإثنين":[{"period":"1","subject":"طبيعيات","teacher":"مرتضى"},{"period":"2","subject":"رياضيات","teacher":"اركان"},{"period":"3","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"4","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"5","subject":"امن الشبكات","teacher":"قيصر"},{"period":"6","subject":"امن الشبكات","teacher":"قيصر"}],"الثلاثاء":[{"period":"1","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"2","subject":"تطبيقات حاسوب","teacher":"عمار"},{"period":"3","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"4","subject":"اسلامية","teacher":"اسماء"},{"period":"5","subject":"انكليزي","teacher":"فاطمة"},{"period":"6","subject":"اساسيات الامن السيبراني","teacher":"محمد جاسم"}],"الأربعاء":[{"period":"1","subject":"امن الشبكات","teacher":"قيصر"},{"period":"2","subject":"طبيعيات","teacher":"مرتضى"},{"period":"3","subject":"رياضيات","teacher":"اركان"},{"period":"4","subject":"عربي","teacher":"محسن"},{"period":"5","subject":"اساسيات الامن السيبراني","teacher":"محمد جاسم"},{"period":"6","subject":"حماية انظمة","teacher":"نورالزهراء"}],"الخميس":[{"period":"1","subject":"انكليزي","teacher":"فاطمة"},{"period":"2","subject":"رياضة","teacher":"محمد"},{"period":"3","subject":"امن الشبكات","teacher":"قيصر"},{"period":"4","subject":"عربي","teacher":"محسن"},{"period":"5","subject":"حماية انظمة","teacher":"نورالزهراء"},{"period":"6","subject":"طبيعيات","teacher":"مرتضى"}]}}};
+
+function normalizeArabicText(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/[أإآا]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .replace(/[ً-ٟ]/g, '')
+        .replace(/[()]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+}
+
+function findMatchingSchedule(profile) {
+    if (!profile) return null;
+    const stageNorm = normalizeArabicText(profile.stage);
+    const deptNorm = normalizeArabicText(profile.dept);
+    const groupNorm = normalizeArabicText(profile.group);
+
+    // Strip common prefixes like "الصف", "المرحلة", "قسم", "شعبة", "فرع"
+    const cleanStage = stageNorm.replace(/^(الصف|المرحلة|مرحلة)\s*/g, '').replace(/\s*(الاول|الثاني|الثالث|الرابع|الخامس|السادس).*$/g, (m) => m);
+    const stageToken = stageNorm.includes('ثاني') || stageNorm.includes('2') ? 'ثاني' : (stageNorm.includes('اول') || stageNorm.includes('1') ? 'اول' : cleanStage);
+    const deptToken = deptNorm.replace(/^(قسم|فرع|هندسه)\s*/g, '').replace(/\s*(البترول|النفط).*$/g, (m) => m.includes('نفط') ? 'نفط' : 'نفط');
+    const normalizedDept = deptToken.includes('نفط') ? 'نفط' : (deptToken.includes('امن') || deptToken.includes('سيبراني') ? 'امن' : (deptToken.includes('طبي') ? 'طبيه' : deptToken));
+
+    const entries = Object.entries(EMBEDDED_SCHEDULES_DATA);
+
+    // 1. Exact match on stage + dept + group
+    for (const [, entry] of entries) {
+        const eStage = normalizeArabicText(entry.stage);
+        const eDept = normalizeArabicText(entry.dept);
+        const eGroup = normalizeArabicText(entry.group);
+        if (eStage === stageToken && eDept === normalizedDept && (!groupNorm || eGroup === groupNorm)) {
+            return entry;
+        }
+    }
+
+    // 2. Match on stage + dept (for sections without group like اول طبية)
+    for (const [, entry] of entries) {
+        const eStage = normalizeArabicText(entry.stage);
+        const eDept = normalizeArabicText(entry.dept);
+        if (eStage === stageToken && eDept === normalizedDept) {
+            return entry;
+        }
+    }
+
+    // 3. Fallback substring match on combined string
+    const combined = `${stageToken} ${normalizedDept} ${groupNorm}`.trim();
+    for (const [key, entry] of entries) {
+        const kNorm = normalizeArabicText(key);
+        if (combined && (kNorm.includes(combined) || combined.includes(kNorm))) {
+            return entry;
+        }
+    }
+
+    return null;
+}
+
+function renderStudentSchedule(profile) {
+    const tbody = document.querySelector('#scheduleTable tbody');
+    const badge = document.getElementById('scheduleMetaBadge');
+    if (!tbody) return;
+
+    const matched = findMatchingSchedule(profile);
+    const daysOrder = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+
+    if (!matched) {
+        if (badge) {
+            badge.style.display = 'block';
+            badge.textContent = `المرحلة: ${profile?.stage || '-'} | القسم: ${profile?.dept || '-'} | الشعبة: ${profile?.group || '-'}`;
+        }
+        tbody.innerHTML = `<tr><td colspan="7" style="padding: 16px;">لا يوجد جدول أسبوعي مطابق لشعبة الطالب حالياً.</td></tr>`;
+        return;
+    }
+
+    if (badge) {
+        badge.style.display = 'block';
+        badge.textContent = `الجدول الأسبوعي المعتمد: ${matched.raw}`;
+    }
+
+    let rowsHtml = '';
+    daysOrder.forEach(day => {
+        const periods = (matched.days && matched.days[day]) ? matched.days[day] : [];
+        let cells = `<td class="schedule-day-cell">${day}</td>`;
+        for (let i = 0; i < 6; i++) {
+            const p = periods[i] || { subject: '-', teacher: '' };
+            const subj = p.subject || '-';
+            const teacherHtml = p.teacher ? `<span class="schedule-teacher">${p.teacher}</span>` : '';
+            cells += `<td><span class="schedule-subj">${subj}</span>${teacherHtml}</td>`;
+        }
+        rowsHtml += `<tr>${cells}</tr>`;
+    });
+    tbody.innerHTML = rowsHtml;
 }
 
 function decodeBase64UTF8(base64Str) {
@@ -1155,6 +1327,9 @@ function switchTab(tabName) {
     } else if (tabName === 'behavior') {
         document.querySelector('.tabs button:nth-of-type(3)').classList.add('active');
         document.getElementById('behaviorTab').classList.add('active');
+    } else if (tabName === 'schedule') {
+        document.querySelector('.tabs button:nth-of-type(4)').classList.add('active');
+        document.getElementById('scheduleTab').classList.add('active');
     }
 }
 
@@ -1336,6 +1511,8 @@ async function fetchStudentData(isAuto = false) {
         if (behaviorCount === 0) {
             behTbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 16px;">لا توجد ملاحظات سلوكية مسجلة حالياً</td></tr>`;
         }
+
+        renderStudentSchedule(student.profile);
 
         resultSection.style.display = "block";
 
