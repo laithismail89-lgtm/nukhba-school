@@ -677,9 +677,72 @@
         #scheduleTab tr:hover td {
             background-color: rgba(14, 116, 144, 0.28);
         }
+        /* تلوين وإطار موحد ومختلف لكل يوم مع حصصه */
+        #scheduleTable tr.schedule-day-row td {
+            border-top: 2px solid transparent;
+            border-bottom: 2px solid transparent;
+        }
+        /* الأحد - سماوي */
+        #scheduleTable tr.schedule-day-0 td {
+            background-color: rgba(14, 165, 233, 0.14);
+            border-color: rgba(56, 189, 248, 0.35);
+            border-top-color: rgba(56, 189, 248, 0.65);
+            border-bottom-color: rgba(56, 189, 248, 0.65);
+        }
+        #scheduleTable tr.schedule-day-0 td.schedule-day-cell {
+            background-color: rgba(14, 165, 233, 0.28) !important;
+            color: #bae6fd !important;
+            border-right: 3px solid #38bdf8;
+        }
+        /* الإثنين - بنفسجي */
+        #scheduleTable tr.schedule-day-1 td {
+            background-color: rgba(168, 85, 247, 0.14);
+            border-color: rgba(192, 132, 252, 0.35);
+            border-top-color: rgba(192, 132, 252, 0.65);
+            border-bottom-color: rgba(192, 132, 252, 0.65);
+        }
+        #scheduleTable tr.schedule-day-1 td.schedule-day-cell {
+            background-color: rgba(168, 85, 247, 0.28) !important;
+            color: #e9d5ff !important;
+            border-right: 3px solid #c084fc;
+        }
+        /* الثلاثاء - تركوازي/أخضر */
+        #scheduleTable tr.schedule-day-2 td {
+            background-color: rgba(20, 184, 166, 0.14);
+            border-color: rgba(45, 212, 191, 0.35);
+            border-top-color: rgba(45, 212, 191, 0.65);
+            border-bottom-color: rgba(45, 212, 191, 0.65);
+        }
+        #scheduleTable tr.schedule-day-2 td.schedule-day-cell {
+            background-color: rgba(20, 184, 166, 0.28) !important;
+            color: #99f6e4 !important;
+            border-right: 3px solid #2dd4bf;
+        }
+        /* الأربعاء - كهرماني/ذهبي */
+        #scheduleTable tr.schedule-day-3 td {
+            background-color: rgba(245, 158, 11, 0.14);
+            border-color: rgba(251, 191, 36, 0.35);
+            border-top-color: rgba(251, 191, 36, 0.65);
+            border-bottom-color: rgba(251, 191, 36, 0.65);
+        }
+        #scheduleTable tr.schedule-day-3 td.schedule-day-cell {
+            background-color: rgba(245, 158, 11, 0.28) !important;
+            color: #fde68a !important;
+            border-right: 3px solid #fbbf24;
+        }
+        /* الخميس - وردي/أحمر ناعم */
+        #scheduleTable tr.schedule-day-4 td {
+            background-color: rgba(244, 63, 94, 0.14);
+            border-color: rgba(251, 113, 133, 0.35);
+            border-top-color: rgba(251, 113, 133, 0.65);
+            border-bottom-color: rgba(251, 113, 133, 0.65);
+        }
+        #scheduleTable tr.schedule-day-4 td.schedule-day-cell {
+            background-color: rgba(244, 63, 94, 0.28) !important;
+            color: #fecdd3 !important;
+            border-right: 3px solid #fb7185;
+        }
         .schedule-day-cell {
-            background: rgba(15, 23, 42, 0.92) !important;
-            color: #7dd3fc !important;
             font-weight: 800 !important;
             font-size: 11.5px;
         }
@@ -1171,7 +1234,7 @@ function renderStudentSchedule(profile) {
     }
 
     let rowsHtml = '';
-    daysOrder.forEach(day => {
+    daysOrder.forEach((day, dayIdx) => {
         const periods = (matched.days && matched.days[day]) ? matched.days[day] : [];
         let cells = `<td class="schedule-day-cell">${day}</td>`;
         for (let i = 0; i < 6; i++) {
@@ -1179,7 +1242,7 @@ function renderStudentSchedule(profile) {
             const subj = p.subject || '-';
             cells += `<td><span class="schedule-subj">${subj}</span></td>`;
         }
-        rowsHtml += `<tr>${cells}</tr>`;
+        rowsHtml += `<tr class="schedule-day-row schedule-day-${dayIdx}">${cells}</tr>`;
     });
     tbody.innerHTML = rowsHtml;
 }
